@@ -21,17 +21,29 @@ void main() {
     }
 
     await app.main();
-    await wait(2000);
-    SaveData save() => ProviderScope.containerOf(t.element(find.byType(Scaffold).first)).read(saveProvider);
-    ProviderScope.containerOf(t.element(find.byType(Scaffold).first)).read(saveProvider.notifier).startAgain();
+    await wait(5000);
+    SaveData save() => ProviderScope.containerOf(
+      t.element(find.byType(Scaffold).first),
+    ).read(saveProvider);
+    ProviderScope.containerOf(
+      t.element(find.byType(Scaffold).first),
+    ).read(saveProvider.notifier).startAgain();
     await wait(200);
     await t.tap(find.bySemanticsLabel('Play level 1'));
     await wait(3000);
-    GameState game() => ProviderScope.containerOf(t.element(find.byType(GameScreen))).read(gameProvider((level: 1, memory: false)));
+    GameState game() => ProviderScope.containerOf(
+      t.element(find.byType(GameScreen)),
+    ).read(gameProvider((level: 1, memory: false)));
     while (game().phase != Phase.finished) {
-      final plate = find.byWidgetPredicate((w) => w is PizzaPlate && w.option.recipe == game().order.recipe);
+      final plate = find.byWidgetPredicate(
+        (w) => w is PizzaPlate && w.option.recipe == game().order.recipe,
+      );
       final from = t.getCenter(plate);
-      await t.timedDragFrom(from, t.getCenter(find.byKey(const ValueKey('tray'))) - from, const Duration(milliseconds: 500));
+      await t.timedDragFrom(
+        from,
+        t.getCenter(find.byKey(const ValueKey('tray'))) - from,
+        const Duration(milliseconds: 500),
+      );
       await wait(8000);
     }
     expect(save().stars, {1: 3});
@@ -40,7 +52,7 @@ void main() {
     await t.pumpWidget(const SizedBox());
     await wait(300);
     await app.main();
-    await wait(1500);
+    await wait(5000);
     expect(save().stars, {1: 3});
     expect(find.bySemanticsLabel('Play level 2'), findsOneWidget);
     await t.pumpWidget(const SizedBox());

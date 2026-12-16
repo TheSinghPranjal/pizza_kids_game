@@ -12,6 +12,31 @@ enum Sfx { door, tap, pick, drop, right, wrong, star, coin, munch, bake, level }
 
 enum Say { hello, yay, hmm }
 
+/// What the screen asked for. [GameAudio] chooses the haptic, and only if vibration is on.
+enum Feel { tap, over, yes, no, cheer }
+
+enum HapticKind { light, click, medium }
+
+HapticKind? hapticFor(Feel feel, {required bool vibration}) {
+  if (!vibration) return null;
+  return switch (feel) {
+    Feel.tap || Feel.yes => HapticKind.light,
+    Feel.over || Feel.no => HapticKind.click,
+    Feel.cheer => HapticKind.medium,
+  };
+}
+
+void playHaptic(HapticKind kind) {
+  switch (kind) {
+    case HapticKind.light:
+      HapticFeedback.lightImpact();
+    case HapticKind.click:
+      HapticFeedback.selectionClick();
+    case HapticKind.medium:
+      HapticFeedback.mediumImpact();
+  }
+}
+
 /// Plays files. Swapped for [SilentOutput] in tests.
 abstract interface class SoundOutput {
   void effect(String file);
@@ -72,7 +97,7 @@ class PlayerOutput implements SoundOutput {
     final p = _voices[_next = (_next + 1) % _voices.length];
     _safely(() async {
       await p.stop();
-      await p.play(AssetSource('audio/$file.wav'), volume: .8);
+      await p.play(AssetSource('audio/$file.wav'), volume: .6);
     });
   }
 
@@ -80,7 +105,11 @@ class PlayerOutput implements SoundOutput {
   void loop(String? file) {
     if (file == _playing) return;
     _playing = file;
-    _safely(() => file == null ? _music.stop() : _music.play(AssetSource('audio/$file.wav'), volume: .28));
+    _safely(
+      () => file == null
+          ? _music.stop()
+          : _music.play(AssetSource('audio/$file.wav'), volume: .28),
+    );
   }
 
   @override
@@ -94,7 +123,10 @@ class PlayerOutput implements SoundOutput {
 final soundOutputProvider = Provider<SoundOutput>((_) => SilentOutput());
 
 final audioProvider = Provider<GameAudio>((ref) {
-  final audio = GameAudio(ref.read(soundOutputProvider), () => ref.read(saveProvider));
+  final audio = GameAudio(
+    ref.read(soundOutputProvider),
+    () => ref.read(saveProvider),
+  );
   ref.listen(saveProvider.select((s) => s.music), (_, _) => audio._refresh());
   final life = AppLifecycleListener(
     onHide: () => audio.paused = true,
@@ -131,8 +163,8 @@ class GameAudio {
     if (_save().voices) _out.effect('${who.name}_${what.name}');
   }
 
-  void buzz({bool strong = false}) {
-    if (!_save().vibration) return;
-    strong ? HapticFeedback.mediumImpact() : HapticFeedback.selectionClick();
+  void feel(Feel feel) {
+    final kind = hapticFor(feel, vibration: _save().vibration);
+    if (kind != null) playHaptic(kind);
   }
 }

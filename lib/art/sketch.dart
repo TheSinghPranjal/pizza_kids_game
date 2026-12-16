@@ -166,6 +166,14 @@ Path starPath(double r, {double inner = .5, int points = 5}) => poly([
     Offset.fromDirection(-pi / 2 + i * pi / points, i.isEven ? r : r * inner),
 ]);
 
+/// A crescent, open to the right.
+Path moonPath(double r) => Path.combine(
+  PathOperation.difference,
+  Path()..addOval(Rect.fromCircle(center: Offset.zero, radius: r)),
+  Path()
+    ..addOval(Rect.fromCircle(center: Offset(r * .5, -r * .22), radius: r * .8)),
+);
+
 Path heartPath(double r) => Path()
   ..moveTo(0, r * .95)
   ..cubicTo(-r * 1.5, -r * .1, -r * .85, -r * 1.25, 0, -r * .5)

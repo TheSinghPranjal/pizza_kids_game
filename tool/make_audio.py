@@ -36,8 +36,8 @@ def effects():
     save('door', mix([(0, bell(hz(88), .9), 1), (.16, bell(hz(84), .9), 1)], 1.1), .35)
     save('tap', env(glide(500, 820, .07), .003, .04), .35)
     save('pick', env(glide(380, 900, .13), .005, .07), .4)
-    save('drop', mix([(0, env(glide(260, 120, .14), .002, .1), 1), (0, env(noise(.06, 8), .001, .05), .5)], .16), .45)
-    save('right', mix([(i*.09, bell(hz(n), .7), 1) for i, n in enumerate([72, 76, 79, 84])], 1.1), .45)
+    save('drop', mix([(0, env(glide(260, 120, .14), .002, .1), 1), (0, env(noise(.06, 8), .001, .05), .5)], .16), .4)
+    save('right', mix([(i*.09, bell(hz(n), .7), 1) for i, n in enumerate([72, 76, 79, 84])], 1.1), .4)
     save('wrong', mix([(0, env(glide(330, 290, .16), .02, .08), 1), (.18, env(glide(290, 240, .22), .02, .12), 1)], .45), .3)
     save('star', mix([(0, bell(hz(86), .6), 1), (.07, bell(hz(91), .6), .8)], .7), .38)
     save('coin', mix([(0, bell(hz(83), .12, 10), 1), (.07, bell(hz(88), .45, 8), 1)], .55), .33)
@@ -45,19 +45,19 @@ def effects():
                       + [(i*.26, env(glide(200, 130, .09), .005, .06), .9) for i in range(4)], 1.1), .35)
     save('bake', env(noise(1.4, 3) * (.6 + .4*np.sin(2*np.pi*5*t(1.4))), .2, .4), .16)
     tune = [(0,72),(.14,72),(.28,72),(.42,76),(.6,74),(.74,76),(.9,79),(.9,84),(.9,76)]
-    save('level', mix([(a, bell(hz(n), 1.2, 4), 1) for a, n in tune], 2.1), .45)
+    save('level', mix([(a, bell(hz(n), 1.2, 4), 1) for a, n in tune], 2.1), .4)
 
 # Made-up speech: a buzzy source through two vowel resonances.
 VOW = {'a': (800, 1300), 'o': (480, 900), 'i': (320, 2300), 'e': (520, 1900), 'u': (350, 800)}
 def syllable(v, f0, f1, d):
     x = t(d); ph = np.cumsum(np.linspace(f0, f1, len(x)) * (1 + .012*np.sin(2*np.pi*6*x))) / SR
     s = np.zeros(len(x))
-    for k in range(1, 22):
+    for k in range(1, 7):
         f = k * (f0+f1)/2
-        if f > 5000: break
+        if f > 2200: break
         g = sum(np.exp(-((f-c)/(130+c*.09))**2) * w for c, w in zip(VOW[v], (1, .6))) + .03
         s += g * np.sin(2*np.pi*k*ph)
-    return env(s, .025, .07)
+    return env(s, .04, .12)
 def voice(p, syl):
     parts, at = [], 0
     for v, a, b, d in syl:

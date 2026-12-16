@@ -10,6 +10,15 @@ import '../game/levels.dart';
 /// Where in a level the child stopped.
 typedef Resume = ({int level, int customer, int slips});
 
+/// `auto` follows the phone. Unknown saved values decode as `auto`.
+enum Appearance { auto, day, night }
+
+Appearance appearanceOf(Object? raw) => switch (raw) {
+  'day' => Appearance.day,
+  'night' => Appearance.night,
+  _ => Appearance.auto,
+};
+
 class SaveData {
   const SaveData({
     this.stars = const {},
@@ -25,6 +34,7 @@ class SaveData {
     this.vibration = true,
     this.drag = true,
     this.tap = true,
+    this.appearance = Appearance.auto,
   });
 
   static const version = 1;
@@ -41,6 +51,7 @@ class SaveData {
   /// Codes of every recipe served so far.
   final Set<String> recipes;
   final bool music, effects, voices, vibration, drag, tap;
+  final Appearance appearance;
 
   int get unlocked => min(LevelManager.count, stars.keys.fold(0, max) + 1);
   int get totalStars => stars.values.fold(0, (a, b) => a + b);
@@ -62,6 +73,7 @@ class SaveData {
     bool? vibration,
     bool? drag,
     bool? tap,
+    Appearance? appearance,
   }) => SaveData(
     stars: stars ?? this.stars,
     coins: coins ?? this.coins,
@@ -76,6 +88,7 @@ class SaveData {
     vibration: vibration ?? this.vibration,
     drag: drag ?? this.drag,
     tap: tap ?? this.tap,
+    appearance: appearance ?? this.appearance,
   );
 
   String encode() => jsonEncode({
@@ -91,6 +104,7 @@ class SaveData {
     'favourites': favourites,
     'recipes': recipes.toList(),
     'switches': [music, effects, voices, vibration, drag, tap],
+    'look': appearance.name,
   });
 
   /// A damaged save starts a new game rather than crashing on a child.
@@ -121,6 +135,7 @@ class SaveData {
         vibration: on(3),
         drag: on(4),
         tap: on(5) || !on(4),
+        appearance: appearanceOf(j['look']),
       );
     } catch (_) {
       return const SaveData();
@@ -176,6 +191,7 @@ class SaveNotifier extends Notifier<SaveData> {
       vibration: s.vibration,
       drag: s.drag,
       tap: s.tap,
+      appearance: s.appearance,
     ),
   );
 }

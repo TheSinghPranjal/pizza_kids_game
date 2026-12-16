@@ -27,11 +27,24 @@ class FreePlayScreen extends ConsumerStatefulWidget {
   ConsumerState<FreePlayScreen> createState() => _FreePlayScreenState();
 }
 
-class _FreePlayScreenState extends ConsumerState<FreePlayScreen> with TickerProviderStateMixin, ClockMixin {
-  late final _bake = AnimationController(vsync: this, duration: const Duration(milliseconds: 1700));
-  late final _walk = AnimationController(vsync: this, duration: const Duration(milliseconds: 800));
-  late final _eat = AnimationController(vsync: this, duration: const Duration(milliseconds: 1600));
-  late final _party = AnimationController(vsync: this, duration: const Duration(milliseconds: 1500));
+class _FreePlayScreenState extends ConsumerState<FreePlayScreen>
+    with TickerProviderStateMixin, ClockMixin {
+  late final _bake = AnimationController(
+    vsync: this,
+    duration: const Duration(milliseconds: 1700),
+  );
+  late final _walk = AnimationController(
+    vsync: this,
+    duration: const Duration(milliseconds: 800),
+  );
+  late final _eat = AnimationController(
+    vsync: this,
+    duration: const Duration(milliseconds: 1600),
+  );
+  late final _party = AnimationController(
+    vsync: this,
+    duration: const Duration(milliseconds: 1500),
+  );
   final _stageKey = GlobalKey();
 
   FreePizza _pizza = const FreePizza();
@@ -65,22 +78,27 @@ class _FreePlayScreenState extends ConsumerState<FreePlayScreen> with TickerProv
     if (_step != _Step.make) return;
     _audio
       ..play(sound)
-      ..buzz();
+      ..feel(Feel.tap);
     setState(() => _pizza = p);
   }
 
-  void _base(Recipe Function(Recipe) f) => _change(_pizza.withBase(f(_pizza.base)), Sfx.pick);
+  void _base(Recipe Function(Recipe) f) =>
+      _change(_pizza.withBase(f(_pizza.base)), Sfx.pick);
 
   T _after<T>(List<T> all, T now) => all[(all.indexOf(now) + 1) % all.length];
 
-  Offset _local(Offset global) => (_stageKey.currentContext!.findRenderObject()! as RenderBox).globalToLocal(global);
+  Offset _local(Offset global) =>
+      (_stageKey.currentContext!.findRenderObject()! as RenderBox)
+          .globalToLocal(global);
 
   void _dropTopping(Offset middle) {
     final t = _held;
     if (t == null) return;
     final o = (_heldAt - middle) / (_size * .86 / 2 / (PizzaArt.radius * 1.05));
     setState(() => _held = null);
-    if (PizzaArt.outline(_pizza.base.shape, PizzaArt.radius * .92).contains(o)) _change(_pizza.add(t, o.dx, o.dy));
+    if (PizzaArt.outline(_pizza.base.shape, PizzaArt.radius * .92).contains(o)) {
+      _change(_pizza.add(t, o.dx, o.dy));
+    }
   }
 
   Future<void> _serve() async {
@@ -105,7 +123,8 @@ class _FreePlayScreenState extends ConsumerState<FreePlayScreen> with TickerProv
     setState(() => _mood = Mood.happy);
     _audio
       ..say(_guest, Say.yay)
-      ..play(Sfx.right);
+      ..play(Sfx.right)
+      ..feel(Feel.yes);
     await _party.forward(from: 0).orCancel.catchError((_) {});
     if (!mounted) return;
     await _walk.reverse().orCancel.catchError((_) {});
@@ -119,11 +138,20 @@ class _FreePlayScreenState extends ConsumerState<FreePlayScreen> with TickerProv
   }
 
   void _keep() {
-    _audio.play(Sfx.star);
+    _audio
+      ..play(Sfx.star)
+      ..feel(Feel.cheer);
     final code = _pizza.encode();
-    ref.read(saveProvider.notifier).update(
-      (s) => s.copyWith(favourites: [code, ...s.favourites.where((f) => f != code)].take(12).toList()),
-    );
+    ref
+        .read(saveProvider.notifier)
+        .update(
+          (s) => s.copyWith(
+            favourites: [
+              code,
+              ...s.favourites.where((f) => f != code),
+            ].take(12).toList(),
+          ),
+        );
     setState(() => _album = true);
   }
 
@@ -144,36 +172,71 @@ class _FreePlayScreenState extends ConsumerState<FreePlayScreen> with TickerProv
           children: [
             // Pizza on its plate
             Positioned.fromRect(
-              rect: Rect.fromCenter(center: middle, width: _size + 70, height: _size + 70),
-              child: RepaintBoundary(child: PaintBox((c, z) => woodPlate(c, z))),
+              rect: Rect.fromCenter(
+                center: middle,
+                width: _size + 70,
+                height: _size + 70,
+              ),
+              child: RepaintBoundary(
+                child: PaintBox((c, z) => woodPlate(c, z)),
+              ),
             ),
             Positioned.fromRect(
-              rect: Rect.fromCenter(center: middle, width: _size * .86, height: _size * .86),
+              rect: Rect.fromCenter(
+                center: middle,
+                width: _size * .86,
+                height: _size * .86,
+              ),
               child: AnimatedBuilder(
                 animation: Listenable.merge([_bake, _eat]),
                 builder: (context, _) => Transform.rotate(
                   angle: _bake.isAnimating ? sin(_bake.value * 40) * .015 : 0,
                   child: Semantics(
                     label: 'Your pizza, ${_pizza.toppings.length} toppings',
-                    child: PaintBox(tag: (_pizza, _bake.value, _eat.value), (c, z) => paintFreePizza(c, z, _pizza, baked: _bake.value, eaten: _eat.value)),
+                    child: PaintBox(
+                      tag: (_pizza, _bake.value, _eat.value),
+                      (c, z) => paintFreePizza(
+                        c,
+                        z,
+                        _pizza,
+                        baked: _bake.value,
+                        eaten: _eat.value,
+                      ),
+                    ),
                   ),
                 ),
               ),
             ),
             if (_step == _Step.bake)
               Positioned.fromRect(
-                rect: Rect.fromCenter(center: middle + const Offset(0, -230), width: 260, height: 260),
-                child: const IgnorePointer(child: PopIn(child: PicView(Pic.oven))),
+                rect: Rect.fromCenter(
+                  center: middle + const Offset(0, -230),
+                  width: 260,
+                  height: 260,
+                ),
+                child: const IgnorePointer(
+                  child: PopIn(child: PicView(Pic.oven)),
+                ),
               ),
             if (_step == _Step.eat)
               AnimatedBuilder(
                 animation: _walk,
                 builder: (context, _) => Positioned(
-                  left: -420 + (middle.dx - 400 + 260) * Curves.easeOut.transform(_walk.value),
+                  left:
+                      -420 +
+                      (middle.dx - 400 + 260) *
+                          Curves.easeOut.transform(_walk.value),
                   top: 440,
                   width: 400,
                   height: 540,
-                  child: CustomPaint(painter: CustomerPainter(_guest, clock: clock, mood: _mood, walking: _walk.isAnimating)),
+                  child: CustomPaint(
+                    painter: CustomerPainter(
+                      _guest,
+                      clock: clock,
+                      mood: _mood,
+                      walking: _walk.isAnimating,
+                    ),
+                  ),
                 ),
               ),
             // Base choices: each tap shows the next one
@@ -185,12 +248,46 @@ class _FreePlayScreenState extends ConsumerState<FreePlayScreen> with TickerProv
                 Column(
                   children: [
                     for (final (label, recipe, next) in [
-                      ('Shape', Recipe(shape: b.shape, size: PizzaSize.large), () => _base((r) => r.copyWith(shape: _after(PizzaShape.values, r.shape)))),
-                      ('Crust', Recipe(crust: b.crust, size: PizzaSize.large), () => _base((r) => r.copyWith(crust: _after(Crust.values, r.crust)))),
+                      (
+                        'Shape',
+                        Recipe(shape: b.shape, size: PizzaSize.large),
+                        () => _base(
+                          (r) => r.copyWith(
+                            shape: _after(PizzaShape.values, r.shape),
+                          ),
+                        ),
+                      ),
+                      (
+                        'Crust',
+                        Recipe(crust: b.crust, size: PizzaSize.large),
+                        () => _base(
+                          (r) =>
+                              r.copyWith(crust: _after(Crust.values, r.crust)),
+                        ),
+                      ),
                     ])
                       _baseButton(label, next, PizzaView(recipe)),
-                    _baseButton('Sauce', () => _base((r) => r.copyWith(sauce: _after(Sauce.values, r.sauce))), PaintBox(tag: b.sauce, (c, z) => _ladle(c, z, PizzaArt.sauces[b.sauce]!))),
-                    _baseButton('Cheese', () => _base((r) => r.copyWith(cheese: _after(Cheese.values, r.cheese))), PaintBox(tag: b.cheese, (c, z) => _wedge(c, z, PizzaArt.cheeses[b.cheese]!))),
+                    _baseButton(
+                      'Sauce',
+                      () => _base(
+                        (r) => r.copyWith(sauce: _after(Sauce.values, r.sauce)),
+                      ),
+                      PaintBox(
+                        tag: b.sauce,
+                        (c, z) => _ladle(c, z, PizzaArt.sauces[b.sauce]!),
+                      ),
+                    ),
+                    _baseButton(
+                      'Cheese',
+                      () => _base(
+                        (r) =>
+                            r.copyWith(cheese: _after(Cheese.values, r.cheese)),
+                      ),
+                      PaintBox(
+                        tag: b.cheese,
+                        (c, z) => _wedge(c, z, PizzaArt.cheeses[b.cheese]!),
+                      ),
+                    ),
                   ],
                 ),
               ),
@@ -228,10 +325,15 @@ class _FreePlayScreenState extends ConsumerState<FreePlayScreen> with TickerProv
                                   });
                                 },
                                 onPanUpdate: (d) {
-                                  if (_held == t) setState(() => _heldAt = _local(d.globalPosition));
+                                  if (_held == t) {
+                                    setState(() => _heldAt = _local(d.globalPosition));
+                                  }
                                 },
-                                onPanEnd: (_) => _held == t ? _dropTopping(middle) : null,
-                                onPanCancel: () => _held == t ? setState(() => _held = null) : null,
+                                onPanEnd: (_) =>
+                                    _held == t ? _dropTopping(middle) : null,
+                                onPanCancel: () => _held == t
+                                    ? setState(() => _held = null)
+                                    : null,
                                 child: ToppingView(t),
                               ),
                             ),
@@ -249,11 +351,26 @@ class _FreePlayScreenState extends ConsumerState<FreePlayScreen> with TickerProv
                 child: Row(
                   crossAxisAlignment: CrossAxisAlignment.end,
                   children: [
-                    PicButton(Pic.undo, label: 'Undo', color: Palette.cheese, onTap: () => _change(_pizza.undo(), Sfx.tap)),
+                    PicButton(
+                      Pic.undo,
+                      label: 'Undo',
+                      color: Palette.cheese,
+                      onTap: () => _change(_pizza.undo(), Sfx.tap),
+                    ),
                     const SizedBox(width: 8),
-                    PicButton(Pic.bin, label: 'Clear', color: Palette.peach, onTap: () => _change(FreePizza(b), Sfx.tap)),
+                    PicButton(
+                      Pic.bin,
+                      label: 'Clear',
+                      color: Palette.peach,
+                      onTap: () => _change(FreePizza(b), Sfx.tap),
+                    ),
                     const SizedBox(width: 8),
-                    PicButton(Pic.save, label: 'Keep this pizza', color: Palette.pink, onTap: _keep),
+                    PicButton(
+                      Pic.save,
+                      label: 'Keep this pizza',
+                      color: Palette.pink,
+                      onTap: _keep,
+                    ),
                   ],
                 ),
               ),
@@ -262,8 +379,21 @@ class _FreePlayScreenState extends ConsumerState<FreePlayScreen> with TickerProv
                 top: 806,
                 child: AnimatedBuilder(
                   animation: clock,
-                  builder: (context, child) => Transform.scale(scale: 1 + (_pizza.toppings.isEmpty ? 0 : sin(clock.value * 4) * .05), child: child),
-                  child: PicButton(Pic.oven, label: 'Bake', color: Palette.tomato, size: 186, onTap: _serve),
+                  builder: (context, child) => Transform.scale(
+                    scale:
+                        1 +
+                        (_pizza.toppings.isEmpty
+                            ? 0
+                            : sin(clock.value * 4) * .05),
+                    child: child,
+                  ),
+                  child: PicButton(
+                    Pic.oven,
+                    label: 'Bake',
+                    color: Palette.tomato,
+                    size: 186,
+                    onTap: _serve,
+                  ),
                 ),
               ),
             ],
@@ -272,15 +402,36 @@ class _FreePlayScreenState extends ConsumerState<FreePlayScreen> with TickerProv
               top: 10,
               child: Row(
                 children: [
-                  PicButton(Pic.home, label: 'Home', color: Palette.basil, onTap: () => context.go('/')),
+                  PicButton(
+                    Pic.home,
+                    label: 'Home',
+                    color: Palette.basil,
+                    onTap: () => context.go('/'),
+                  ),
                   const SizedBox(width: 12),
-                  if (album.isNotEmpty) PicButton(Pic.heart, label: 'My pizzas', color: Palette.cream, onTap: () => setState(() => _album = true)),
+                  if (album.isNotEmpty)
+                    PicButton(
+                      Pic.heart,
+                      label: 'My pizzas',
+                      color: Palette.cream,
+                      onTap: () => setState(() => _album = true),
+                    ),
                 ],
               ),
             ),
             if (_held case final t?)
-              Positioned(left: _heldAt.dx - 75, top: _heldAt.dy - 75, width: 150, height: 150, child: IgnorePointer(child: ToppingView(t))),
-            Positioned.fill(child: IgnorePointer(child: CustomPaint(painter: ConfettiPainter(_party, middle)))),
+              Positioned(
+                left: _heldAt.dx - 75,
+                top: _heldAt.dy - 75,
+                width: 150,
+                height: 150,
+                child: IgnorePointer(child: ToppingView(t)),
+              ),
+            Positioned.fill(
+              child: IgnorePointer(
+                child: CustomPaint(painter: ConfettiPainter(_party, middle)),
+              ),
+            ),
             if (_album) _albumSheet(album, making),
           ],
         );
@@ -290,7 +441,11 @@ class _FreePlayScreenState extends ConsumerState<FreePlayScreen> with TickerProv
 
   Widget _hide(bool hidden, Widget child) => IgnorePointer(
     ignoring: hidden,
-    child: AnimatedScale(scale: hidden ? 0 : 1, duration: const Duration(milliseconds: 260), child: child),
+    child: AnimatedScale(
+      scale: hidden ? 0 : 1,
+      duration: const Duration(milliseconds: 260),
+      child: child,
+    ),
   );
 
   Widget _baseButton(String label, VoidCallback onTap, Widget child) => Padding(
@@ -299,7 +454,14 @@ class _FreePlayScreenState extends ConsumerState<FreePlayScreen> with TickerProv
       label: label,
       onTap: onTap,
       silent: true,
-      child: SizedBox.square(dimension: 184, child: Paper(radius: 46, padding: const EdgeInsets.all(20), child: child)),
+      child: SizedBox.square(
+        dimension: 184,
+        child: Paper(
+          radius: 46,
+          padding: const EdgeInsets.all(20),
+          child: child,
+        ),
+      ),
     ),
   );
 
@@ -326,7 +488,16 @@ class _FreePlayScreenState extends ConsumerState<FreePlayScreen> with TickerProv
                             setState(() => _album = false);
                             _change(p, Sfx.pick);
                           },
-                          child: SizedBox.square(dimension: 264, child: Padding(padding: const EdgeInsets.all(12), child: PaintBox(tag: code, (c, z) => paintFreePizza(c, z, p)))),
+                          child: SizedBox.square(
+                            dimension: 264,
+                            child: Padding(
+                              padding: const EdgeInsets.all(12),
+                              child: PaintBox(
+                                tag: code,
+                                (c, z) => paintFreePizza(c, z, p),
+                              ),
+                            ),
+                          ),
                         ),
                   ],
                 ),
@@ -339,16 +510,29 @@ class _FreePlayScreenState extends ConsumerState<FreePlayScreen> with TickerProv
   );
 }
 
-void paintFreePizza(Canvas c, Size z, FreePizza p, {double baked = 0, double eaten = 0}) {
+void paintFreePizza(
+  Canvas c,
+  Size z,
+  FreePizza p, {
+  double baked = 0,
+  double eaten = 0,
+}) {
   if (eaten >= 1) return;
   c.save();
   c.translate(z.width / 2, z.height / 2);
   c.scale(z.shortestSide / 2 / (PizzaArt.radius * 1.05));
   if (eaten > 0) {
-    c.clipPath(Path()
-      ..moveTo(0, 0)
-      ..arcTo(Rect.fromCircle(center: Offset.zero, radius: 330), -pi / 2, 2 * pi * (1 - eaten) - .001, false)
-      ..close());
+    c.clipPath(
+      Path()
+        ..moveTo(0, 0)
+        ..arcTo(
+          Rect.fromCircle(center: Offset.zero, radius: 330),
+          -pi / 2,
+          2 * pi * (1 - eaten) - .001,
+          false,
+        )
+        ..close(),
+    );
   }
   PizzaArt.paint(c, p.base);
   for (final (i, t) in p.toppings.indexed) {
@@ -361,11 +545,19 @@ void paintFreePizza(Canvas c, Size z, FreePizza p, {double baked = 0, double eat
   }
   if (baked > 0) {
     final shape = PizzaArt.outline(p.base.shape, PizzaArt.radius);
-    c.drawPath(shape, Paint()..color = const Color(0xFFD9701E).withValues(alpha: .2 * baked));
+    c.drawPath(
+      shape,
+      Paint()..color = const Color(0xFFD9701E).withValues(alpha: .2 * baked),
+    );
     if (baked < 1) {
-      c.drawPath(shape, Paint()
-        ..color = const Color(0xFFFF8A1F).withValues(alpha: .3 * sin(baked * pi))
-        ..maskFilter = const MaskFilter.blur(BlurStyle.normal, 24));
+      c.drawPath(
+        shape,
+        Paint()
+          ..color = const Color(
+            0xFFFF8A1F,
+          ).withValues(alpha: .3 * sin(baked * pi))
+          ..maskFilter = const MaskFilter.blur(BlurStyle.normal, 24),
+      );
     }
   }
   c.restore();
@@ -377,17 +569,42 @@ void _ladle(Canvas c, Size z, Color sauce) {
   final s = Sketch(c);
   s.box(const Rect.fromLTRB(-34, -22, 34, 44), 18, sauce);
   s.box(const Rect.fromLTRB(-26, -44, 26, -20), 8, Palette.tomato);
-  s.box(const Rect.fromLTRB(-20, 0, 20, 26), 8, Palette.white, width: 3, shade: false);
-  c.drawPath(heartPath(9).shift(const Offset(0, 13)), Paint()..color = Palette.tomato);
+  s.box(
+    const Rect.fromLTRB(-20, 0, 20, 26),
+    8,
+    Palette.white,
+    width: 3,
+    shade: false,
+  );
+  c.drawPath(
+    heartPath(9).shift(const Offset(0, 13)),
+    Paint()..color = Palette.tomato,
+  );
 }
 
 void _wedge(Canvas c, Size z, Color cheese) {
   c.translate(z.width / 2, z.height / 2);
   c.scale(z.shortestSide / 104);
   final s = Sketch(c);
-  s.shape(poly(const [Offset(-46, 30), Offset(46, 30), Offset(46, -6), Offset(-12, -36), Offset(-46, -6)]), cheese);
-  s.stroke(poly(const [Offset(-46, -6), Offset(46, -6)], close: false), width: 4);
-  for (final (o, r) in const [(Offset(-22, 12), 8.0), (Offset(8, 16), 6.0), (Offset(29, 6), 5.0)]) {
+  s.shape(
+    poly(const [
+      Offset(-46, 30),
+      Offset(46, 30),
+      Offset(46, -6),
+      Offset(-12, -36),
+      Offset(-46, -6),
+    ]),
+    cheese,
+  );
+  s.stroke(
+    poly(const [Offset(-46, -6), Offset(46, -6)], close: false),
+    width: 4,
+  );
+  for (final (o, r) in const [
+    (Offset(-22, 12), 8.0),
+    (Offset(8, 16), 6.0),
+    (Offset(29, 6), 5.0),
+  ]) {
     s.oval(o, r, r, darker(cheese, .3), width: 3, shade: false);
   }
 }

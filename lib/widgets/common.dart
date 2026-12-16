@@ -11,7 +11,13 @@ import 'stage.dart';
 
 /// Squashes when pressed. The base of everything tappable.
 class Squishy extends ConsumerStatefulWidget {
-  const Squishy({super.key, required this.child, required this.onTap, required this.label, this.silent = false});
+  const Squishy({
+    super.key,
+    required this.child,
+    required this.onTap,
+    required this.label,
+    this.silent = false,
+  });
   final Widget child;
   final VoidCallback? onTap;
   final String label;
@@ -44,7 +50,7 @@ class _SquishyState extends ConsumerState<Squishy> {
           : () {
               final audio = ref.read(audioProvider);
               if (!widget.silent) audio.play(Sfx.tap);
-              audio.buzz();
+              audio.feel(Feel.tap);
               widget.onTap!();
             },
       child: AnimatedScale(
@@ -59,7 +65,15 @@ class _SquishyState extends ConsumerState<Squishy> {
 
 /// A round, hand-drawn picture button.
 class PicButton extends StatelessWidget {
-  const PicButton(this.pic, {super.key, required this.label, required this.onTap, this.color = Palette.sky, this.size = 124, this.silent = false});
+  const PicButton(
+    this.pic, {
+    super.key,
+    required this.label,
+    required this.onTap,
+    this.color = Palette.sky,
+    this.size = 124,
+    this.silent = false,
+  });
   final Pic pic;
   final String label;
   final VoidCallback? onTap;
@@ -76,8 +90,17 @@ class PicButton extends StatelessWidget {
       dimension: size,
       child: Stack(
         children: [
-          Positioned.fill(child: RepaintBoundary(child: PaintBox(tag: color, (c, z) => buttonDisc(c, z, color)))),
-          Positioned.fill(child: Padding(padding: EdgeInsets.all(size * .2), child: PicView(pic))),
+          Positioned.fill(
+            child: RepaintBoundary(
+              child: PaintBox(tag: color, (c, z) => buttonDisc(c, z, color)),
+            ),
+          ),
+          Positioned.fill(
+            child: Padding(
+              padding: EdgeInsets.all(size * .2),
+              child: PicView(pic),
+            ),
+          ),
         ],
       ),
     ),
@@ -85,11 +108,17 @@ class PicButton extends StatelessWidget {
 }
 
 void buttonDisc(Canvas c, Size z, Color color) {
-  final s = Sketch(c, line: 6), o = z.center(Offset.zero), r = z.shortestSide / 2 - 6;
+  final s = Sketch(c, line: 6),
+      o = z.center(Offset.zero),
+      r = z.shortestSide / 2 - 6;
   s.oval(o + const Offset(0, 5), r, r, darker(color, .35));
   s.oval(o - const Offset(0, 3), r, r * .97, color);
   s.stroke(
-    Path()..addArc(Rect.fromCircle(center: o - const Offset(0, 3), radius: r * .84), pi * 1.1, pi * .38),
+    Path()..addArc(
+      Rect.fromCircle(center: o - const Offset(0, 3), radius: r * .84),
+      pi * 1.1,
+      pi * .38,
+    ),
     color: Palette.white.withValues(alpha: .8),
     width: z.shortestSide * .045,
   );
@@ -97,15 +126,30 @@ void buttonDisc(Canvas c, Size z, Color color) {
 
 /// Paper panel with a sketchy edge.
 class Paper extends StatelessWidget {
-  const Paper({super.key, this.child, this.color = Palette.cream, this.radius = 40, this.padding = const EdgeInsets.all(28)});
+  const Paper({
+    super.key,
+    this.child,
+    this.color,
+    this.radius = 40,
+    this.padding = const EdgeInsets.all(28),
+  });
   final Widget? child;
-  final Color color;
+  final Color? color;
   final double radius;
   final EdgeInsets padding;
   @override
   Widget build(BuildContext context) => CustomPaint(
-    painter: _PaperPainter(color, radius),
-    child: Padding(padding: padding, child: child),
+    painter: _PaperPainter(color ?? LookScope.of(context).paper, radius),
+    child: Padding(
+      padding: padding,
+      // Coloured cards stay bright at night, so their words stay dark.
+      child: color == null || child == null
+          ? child
+          : DefaultTextStyle.merge(
+              style: const TextStyle(color: Palette.ink),
+              child: child!,
+            ),
+    ),
   );
 }
 
@@ -114,8 +158,17 @@ class _PaperPainter extends CustomPainter {
   final Color color;
   final double radius;
   @override
-  void paint(Canvas canvas, Size size) =>
-      Sketch(canvas, line: 6).box((Offset.zero & size).deflate(5), radius, color);
+  void paint(Canvas canvas, Size size) => Sketch(canvas, line: 6).shape(
+    Path()..addRRect(
+      RRect.fromRectAndRadius(
+        (Offset.zero & size).deflate(5),
+        Radius.circular(radius),
+      ),
+    ),
+    color,
+    // White crayon strokes glare on dark paper.
+    crayon: color != Look.night.paper,
+  );
   @override
   bool shouldRepaint(_PaperPainter old) => old.color != color;
 }
@@ -146,14 +199,26 @@ class Tally extends StatelessWidget {
 
 /// Chunky outlined lettering for the title and level numbers.
 class BigText extends StatelessWidget {
-  const BigText(this.text, {super.key, required this.size, this.colors = const [Palette.white], this.edge = 22});
+  const BigText(
+    this.text, {
+    super.key,
+    required this.size,
+    this.colors = const [Palette.white],
+    this.edge = 22,
+  });
   final String text;
   final double size, edge;
   final List<Color> colors;
 
   @override
   Widget build(BuildContext context) {
-    final base = TextStyle(fontFamily: 'Baloo', fontWeight: FontWeight.w800, fontSize: size, height: 1.05, letterSpacing: size * .02);
+    final base = TextStyle(
+      fontFamily: 'Baloo',
+      fontWeight: FontWeight.w800,
+      fontSize: size,
+      height: 1.05,
+      letterSpacing: size * .02,
+    );
     return Stack(
       children: [
         ExcludeSemantics(
@@ -172,7 +237,10 @@ class BigText extends StatelessWidget {
           TextSpan(
             children: [
               for (final (i, ch) in text.split('').indexed)
-                TextSpan(text: ch, style: base.copyWith(color: colors[i % colors.length])),
+                TextSpan(
+                  text: ch,
+                  style: base.copyWith(color: colors[i % colors.length]),
+                ),
             ],
           ),
           semanticsLabel: text,
@@ -184,7 +252,12 @@ class BigText extends StatelessWidget {
 
 /// Grows in with a little bounce, after [delay].
 class PopIn extends StatefulWidget {
-  const PopIn({super.key, required this.child, this.delay = Duration.zero, this.onStart});
+  const PopIn({
+    super.key,
+    required this.child,
+    this.delay = Duration.zero,
+    this.onStart,
+  });
   final Widget child;
   final Duration delay;
   final VoidCallback? onStart;
@@ -193,9 +266,15 @@ class PopIn extends StatefulWidget {
 }
 
 class _PopInState extends State<PopIn> with SingleTickerProviderStateMixin {
-  late final _c = AnimationController(vsync: this, duration: const Duration(milliseconds: 420) + widget.delay);
+  late final _c = AnimationController(
+    vsync: this,
+    duration: const Duration(milliseconds: 420) + widget.delay,
+  );
   late final _start = widget.delay.inMilliseconds / _c.duration!.inMilliseconds;
-  late final _scale = CurvedAnimation(parent: _c, curve: Interval(_start, 1, curve: Curves.easeOutBack));
+  late final _scale = CurvedAnimation(
+    parent: _c,
+    curve: Interval(_start, 1, curve: Curves.easeOutBack),
+  );
   bool _told = false;
 
   @override
@@ -218,7 +297,8 @@ class _PopInState extends State<PopIn> with SingleTickerProviderStateMixin {
   }
 
   @override
-  Widget build(BuildContext context) => ScaleTransition(scale: _scale, child: widget.child);
+  Widget build(BuildContext context) =>
+      ScaleTransition(scale: _scale, child: widget.child);
 }
 
 /// Stars, hearts and paper bits bursting from [origin] as [progress] runs 0→1.
@@ -227,7 +307,14 @@ class ConfettiPainter extends CustomPainter {
   final Animation<double> progress;
   final Offset origin;
 
-  static const _colors = [Palette.tomato, Palette.cheese, Palette.basil, Palette.sky, Palette.pink, Palette.grape];
+  static const _colors = [
+    Palette.tomato,
+    Palette.cheese,
+    Palette.basil,
+    Palette.sky,
+    Palette.pink,
+    Palette.grape,
+  ];
 
   @override
   void paint(Canvas canvas, Size size) {
@@ -235,10 +322,14 @@ class ConfettiPainter extends CustomPainter {
     if (t <= 0 || t >= 1) return;
     final rng = Random(2);
     for (var i = 0; i < 54; i++) {
-      final a = -pi / 2 + (rng.nextDouble() - .5) * 2.6, v = 420 + rng.nextDouble() * 820;
+      final a = -pi / 2 + (rng.nextDouble() - .5) * 2.6,
+          v = 420 + rng.nextDouble() * 820;
       final o = origin + Offset(cos(a) * v * t, sin(a) * v * t + 1250 * t * t);
       final k = 12 + rng.nextDouble() * 15, spin = rng.nextDouble() * 12 * t;
-      final paint = Paint()..color = _colors[i % 6].withValues(alpha: (1 - t) < .25 ? (1 - t) * 4 : 1);
+      final paint = Paint()
+        ..color = _colors[i % 6].withValues(
+          alpha: (1 - t) < .25 ? (1 - t) * 4 : 1,
+        );
       canvas
         ..save()
         ..translate(o.dx, o.dy)
@@ -249,7 +340,17 @@ class ConfettiPainter extends CustomPainter {
         case 1:
           canvas.drawPath(heartPath(k), paint);
         default:
-          canvas.drawRRect(RRect.fromRectAndRadius(Rect.fromCenter(center: Offset.zero, width: k * 1.6, height: k * .8), const Radius.circular(4)), paint);
+          canvas.drawRRect(
+            RRect.fromRectAndRadius(
+              Rect.fromCenter(
+                center: Offset.zero,
+                width: k * 1.6,
+                height: k * .8,
+              ),
+              const Radius.circular(4),
+            ),
+            paint,
+          );
       }
       canvas.restore();
     }

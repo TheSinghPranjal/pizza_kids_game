@@ -11,9 +11,9 @@ screens ──> widgets ──> art ──> game (pure Dart rules)
 |---|---|
 | `lib/game/` | Rules, **no Flutter widgets**: recipes, orders, matching, option generation, 100 levels, game controller |
 | `lib/art/` | Everything drawn: sketch brush, pizzas, toppings, customers, scenes, icons |
-| `lib/core/` | Palette, save game (Hive), audio |
+| `lib/core/` | Palette and day/night `Look`, save game (Hive), audio, store update check |
 | `lib/widgets/` | Stage (responsive canvas), draggable pizza, order bubble, buttons, confetti |
-| `lib/screens/` | Home, level map, game, free play, friends, settings |
+| `lib/screens/` | Home, level map, game, free play, friends, settings, force update |
 
 ## Main types
 
@@ -25,8 +25,10 @@ screens ──> widgets ──> art ──> game (pure Dart rules)
 | `PizzaOptionGenerator` | Seeded, so a level always has the same choices. Every distractor is checked by the engine |
 | `LevelManager` | The hand-written level table + difficulty bands |
 | `GameController` | Riverpod notifier: phase, attempts, rewards. Tap and drag both call `deliver()` |
-| `SaveNotifier` / `SaveStore` | Versioned progress; Hive in the app, memory in tests |
-| `GameAudio` | Music, effects, customer voices |
+| `SaveNotifier` / `SaveStore` | Versioned progress; Hive in the app, memory in tests. `Appearance` (`auto`, `day`, `night`) is kept when progress is reset |
+| `Look` | Day and night storybook colours. `lookProvider` follows the phone when appearance is `auto`. Toppings and animals stay the same |
+| `GameAudio` / `Feel` | Music, effects, customer voices, and haptics. Screens ask for `tap`, `over`, `yes`, `no`, or `cheer`; vibration off asks for nothing |
+| `UpdateGate` / `StoreLookup` | One store check at launch, in memory only. Tests use a lookup that never blocks. A newer build opens the update screen; offline, errors, timeouts, odd versions and devices too old for the new build do not. `GrownUpQuestion` stands before the store link |
 
 ## Order lifecycle
 

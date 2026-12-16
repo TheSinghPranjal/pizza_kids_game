@@ -22,7 +22,8 @@ class MapScreen extends ConsumerStatefulWidget {
   ConsumerState<MapScreen> createState() => _MapScreenState();
 }
 
-class _MapScreenState extends ConsumerState<MapScreen> with SingleTickerProviderStateMixin, ClockMixin {
+class _MapScreenState extends ConsumerState<MapScreen>
+    with SingleTickerProviderStateMixin, ClockMixin {
   ScrollController? _scroll;
 
   @override
@@ -45,7 +46,10 @@ class _MapScreenState extends ConsumerState<MapScreen> with SingleTickerProvider
       builder: (context, w) {
         final here = (save.continueLevel - 1) * 190.0 + 120;
         _scroll ??= ScrollController(
-          initialScrollOffset: (here - w / 2).clamp(0.0, max(0.0, mapStretch * 10 - w)),
+          initialScrollOffset: (here - w / 2).clamp(
+            0.0,
+            max(0.0, mapStretch * 10 - w),
+          ),
         );
         return Stack(
           clipBehavior: Clip.none,
@@ -61,14 +65,30 @@ class _MapScreenState extends ConsumerState<MapScreen> with SingleTickerProvider
                 clipBehavior: Clip.none,
                 itemExtent: mapStretch,
                 itemCount: LevelManager.count ~/ 10,
-                itemBuilder: (context, zone) => _Stretch(zone, save, clock),
+                itemBuilder: (context, zone) =>
+                    _Stretch(zone, save, clock, ref.watch(lookProvider)),
               ),
             ),
-            Positioned(left: 16, top: 12, child: PicButton(Pic.home, label: 'Home', color: Palette.basil, onTap: () => context.go('/'))),
+            Positioned(
+              left: 16,
+              top: 12,
+              child: PicButton(
+                Pic.home,
+                label: 'Home',
+                color: Palette.basil,
+                onTap: () => context.go('/'),
+              ),
+            ),
             Positioned(
               right: 16,
               top: 12,
-              child: Row(children: [Tally(Pic.star, save.totalStars), const SizedBox(width: 10), Tally(Pic.coin, save.coins)]),
+              child: Row(
+                children: [
+                  Tally(Pic.star, save.totalStars),
+                  const SizedBox(width: 10),
+                  Tally(Pic.coin, save.coins),
+                ],
+              ),
             ),
           ],
         );
@@ -78,25 +98,38 @@ class _MapScreenState extends ConsumerState<MapScreen> with SingleTickerProvider
 }
 
 class _Stretch extends StatelessWidget {
-  const _Stretch(this.zone, this.save, this.clock);
+  const _Stretch(this.zone, this.save, this.clock, this.look);
   final int zone;
   final SaveData save;
   final ValueNotifier<double> clock;
+  final Look look;
 
   @override
   Widget build(BuildContext context) => Stack(
     clipBehavior: Clip.none,
     children: [
-      Positioned.fill(child: RepaintBoundary(child: PaintBox(tag: zone, (c, _) => mapScene(c, zone)))),
-      for (var i = 0; i < 10; i++) _stop(context, zone * 10 + i + 1, mapSpot(i.toDouble())),
+      Positioned.fill(
+        child: RepaintBoundary(
+          child: PaintBox(
+            tag: (zone, look.isNight),
+            (c, _) => mapScene(c, zone, look),
+          ),
+        ),
+      ),
+      for (var i = 0; i < 10; i++)
+        _stop(context, zone * 10 + i + 1, mapSpot(i.toDouble())),
     ],
   );
 
   Widget _stop(BuildContext context, int n, Offset at) {
-    final open = n <= save.unlocked, now = n == save.continueLevel, stars = save.stars[n];
+    final open = n <= save.unlocked,
+        now = n == save.continueLevel,
+        stars = save.stars[n];
     const size = 158.0;
     Widget stop = Squishy(
-      label: open ? 'Level $n${stars == null ? '' : ', $stars stars'}' : 'Level $n, locked',
+      label: open
+          ? 'Level $n${stars == null ? '' : ', $stars stars'}'
+          : 'Level $n, locked',
       onTap: open ? () => context.push('/play/$n') : null,
       child: SizedBox(
         width: size,
@@ -112,7 +145,16 @@ class _Stretch extends StatelessWidget {
                 (c, z) => woodPlate(
                   c,
                   z,
-                  rim: !open ? const Color(0xFFCDBFB5) : now ? Palette.tomato : [Palette.cheese, Palette.sky, Palette.pink, Palette.basil][n % 4],
+                  rim: !open
+                      ? const Color(0xFFCDBFB5)
+                      : now
+                      ? Palette.tomato
+                      : [
+                          Palette.cheese,
+                          Palette.sky,
+                          Palette.pink,
+                          Palette.basil,
+                        ][n % 4],
                   glow: now,
                 ),
               ),
@@ -121,7 +163,9 @@ class _Stretch extends StatelessWidget {
               width: size,
               height: size,
               child: Center(
-                child: open ? BigText('$n', size: n == 100 ? 62 : 74, edge: 15) : const PicView(Pic.lock, size: 78),
+                child: open
+                    ? BigText('$n', size: n == 100 ? 62 : 74, edge: 15)
+                    : const PicView(Pic.lock, size: 78),
               ),
             ),
             if (stars != null)
@@ -131,7 +175,10 @@ class _Stretch extends StatelessWidget {
                 bottom: 0,
                 child: Row(
                   mainAxisAlignment: MainAxisAlignment.center,
-                  children: [for (var i = 0; i < 3; i++) PicView(i < stars ? Pic.star : Pic.starEmpty, size: 52)],
+                  children: [
+                    for (var i = 0; i < 3; i++)
+                      PicView(i < stars ? Pic.star : Pic.starEmpty, size: 52),
+                  ],
                 ),
               ),
           ],
@@ -141,7 +188,10 @@ class _Stretch extends StatelessWidget {
     if (now) {
       stop = AnimatedBuilder(
         animation: clock,
-        builder: (context, child) => Transform.scale(scale: 1.1 + sin(clock.value * 4) * .05, child: child),
+        builder: (context, child) => Transform.scale(
+          scale: 1.1 + sin(clock.value * 4) * .05,
+          child: child,
+        ),
         child: stop,
       );
     }
@@ -157,7 +207,15 @@ class _Stretch extends StatelessWidget {
                   top: -205,
                   width: 180,
                   height: 220,
-                  child: IgnorePointer(child: CustomPaint(painter: CustomerPainter(Customer.panda, clock: clock, mood: Mood.greet))),
+                  child: IgnorePointer(
+                    child: CustomPaint(
+                      painter: CustomerPainter(
+                        Customer.panda,
+                        clock: clock,
+                        mood: Mood.greet,
+                      ),
+                    ),
+                  ),
                 ),
                 stop,
               ],

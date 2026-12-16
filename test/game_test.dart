@@ -235,6 +235,10 @@ void main() {
       child: const PizzaApp(start: '/free'),
     ));
     await t.pump(const Duration(seconds: 1));
+    // The launch check opens the screen on a later frame.
+    for (var i = 0; i < 10; i++) {
+      await t.pump(const Duration(milliseconds: 50));
+    }
     await t.tap(find.bySemanticsLabel('corn'));
     await t.pump();
     expect(find.bySemanticsLabel('Your pizza, 1 toppings'), findsOneWidget);
@@ -266,6 +270,9 @@ void main() {
       child: const PizzaApp(start: '/settings'),
     ));
     await t.pump(const Duration(seconds: 1));
+    for (var i = 0; i < 10; i++) {
+      await t.pump(const Duration(milliseconds: 50));
+    }
     await t.tap(find.bySemanticsLabel('Tap pizzas on'));
     await t.pump();
     await t.tap(find.bySemanticsLabel('Drag pizzas on'));
